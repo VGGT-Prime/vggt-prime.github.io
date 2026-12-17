@@ -27,6 +27,8 @@
   <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700%7CNoto+Sans:400,500,600,700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="static/css/bulma.min.css">
   <link rel="stylesheet" href="static/css/index.css">
+  <script src="static/js/routing-data.js" defer></script>
+  <script src="static/js/head-routing.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -121,11 +123,101 @@
             <li><strong>Exact softmax attention</strong> preserves the focused, query-dependent interactions of highly salient heads.</li>
           </ol>
         </div>
-        <figure class="paper-figure">
-          <a class="figure-link" href="static/images/architecture.png" target="_blank" rel="noopener" aria-label="Open the VGGT-Prime architecture at full resolution in a new tab">
-            <img src="static/images/architecture.png" width="3024" height="1256" loading="lazy" decoding="async" alt="VGGT-Prime replaces global attention with a routed mixture of full attention, surrogate attention, and mean pooling. Detail panels show the saliency router and the surrogate’s pooled context and token-wise residual correction.">
-          </a>
-          <figcaption><strong>Spend computation where geometry needs it.</strong> Prime adapts the computation of global-attention heads while retaining the surrounding VGGT pipeline. With the selected routing thresholds, more than 90% of heads use the cheaper mean-pooling or surrogate paths. Token merging can be applied alongside this mechanism.</figcaption>
+        <figure class="paper-figure" id="interaction-player">
+          <div class="routing-player" id="head-routing">
+            <div class="routing-overview">
+              <div class="routing-scene-picker" hidden>
+                <label for="routing-scene">Scene</label>
+                <select id="routing-scene">
+                  <option value="rushmore">Mount Rushmore</option>
+                  <option value="vehicle">Blue vehicle</option>
+                  <option value="bear">Stuffed bear</option>
+                  <option value="chess">Chess room</option>
+                  <option value="kitchen">Kitchen</option>
+                </select>
+              </div>
+              <div class="routing-example">
+                <h3>Input views</h3>
+                <div class="routing-views routing-views-stacked" role="group" aria-label="Input views of Mount Rushmore">
+                  <div class="routing-view"><img src="static/images/routing-view-1.webp" width="240" height="178" loading="lazy" alt="View 1 of Mount Rushmore"></div>
+                  <div class="routing-view"><img src="static/images/routing-view-2.webp" width="240" height="178" loading="lazy" alt="View 2 of Mount Rushmore"></div>
+                  <div class="routing-view"><img src="static/images/routing-view-3.webp" width="240" height="178" loading="lazy" alt="View 3 of Mount Rushmore"></div>
+                </div>
+              </div>
+              <span class="routing-arrow" aria-hidden="true"></span>
+              <div class="routing-encoder"><span>DINOv2</span><small>Patch tokens</small></div>
+              <span class="routing-arrow" aria-hidden="true"></span>
+              <div class="routing-attention">
+                <h3>Alternating attention <span>×24</span></h3>
+                <div class="routing-attention-blocks">
+                  <div class="routing-mixture">
+                    <h4>Global mixture of attention heads</h4>
+                    <div class="routing-branch-diagram">
+                      <span class="routing-qkv">QKV</span>
+                      <span class="routing-arrow" aria-hidden="true"></span>
+                      <span class="routing-router">Router</span>
+                      <div class="routing-paths">
+                        <span class="routing-path routing-exact"><span>Full attention</span><span data-routing-path-count></span></span>
+                        <span class="routing-path routing-surrogate"><span>Linear surrogate</span><span data-routing-path-count></span></span>
+                        <span class="routing-path routing-mean"><span>Mean pooling</span><span data-routing-path-count></span></span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="routing-frame">Frame attention</div>
+                </div>
+              </div>
+              <span class="routing-arrow" aria-hidden="true"></span>
+              <div class="routing-prediction"><span>Camera head</span><span>DPT</span></div>
+              <span class="routing-arrow" aria-hidden="true"></span>
+              <div class="routing-example">
+                <h3>Reference reconstruction</h3>
+                <img class="routing-reconstruction" src="static/images/routing-reconstruction.webp" width="540" height="449" loading="lazy" alt="VGGT-Prime point cloud of Mount Rushmore">
+              </div>
+            </div>
+
+            <div class="routing-layers" hidden>
+              <div class="routing-chart-heading">
+                <h3 class="subsection-title">Global head routing</h3>
+                <span class="routing-current-layer" data-routing-layer>Layer 0</span>
+              </div>
+              <div class="routing-legend" aria-hidden="true">
+                <span class="routing-exact">Full attention</span>
+                <span class="routing-surrogate">Linear surrogate</span>
+                <span class="routing-mean">Mean pooling</span>
+              </div>
+              <div class="routing-plot" role="group" aria-label="Head counts for global layers 0 through 23">
+                <span class="routing-y-title" aria-hidden="true">Number of heads</span>
+                <div class="routing-y-ticks" aria-hidden="true"><span>16</span><span>12</span><span>8</span><span>4</span><span>0</span></div>
+                <div class="routing-layer-chart" role="radiogroup" aria-label="Global layer"></div>
+                <span class="routing-x-title" aria-hidden="true">Global layer index</span>
+              </div>
+            </div>
+
+            <div class="routing-detail" hidden>
+              <h3 class="subsection-title">Head saliency</h3>
+              <div class="routing-branches">
+                <div class="routing-mode routing-mean">
+                  <p class="routing-saliency">Low saliency</p>
+                  <h4>Mean pooling</h4>
+                  <div class="routing-head-count"></div>
+                  <div class="routing-head-meter" aria-hidden="true"></div>
+                </div>
+                <div class="routing-mode routing-surrogate">
+                  <p class="routing-saliency">Medium saliency</p>
+                  <h4>Linear surrogate</h4>
+                  <div class="routing-head-count"></div>
+                  <div class="routing-head-meter" aria-hidden="true"></div>
+                </div>
+                <div class="routing-mode routing-exact">
+                  <p class="routing-saliency">High saliency</p>
+                  <h4>Full attention</h4>
+                  <div class="routing-head-count"></div>
+                  <div class="routing-head-meter" aria-hidden="true"></div>
+                </div>
+              </div>
+              <p class="is-sr-only" role="status" data-routing-summary></p>
+            </div>
+          </div>
         </figure>
       </div>
     </section>
