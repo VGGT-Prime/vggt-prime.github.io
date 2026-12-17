@@ -27,9 +27,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700%7CNoto+Sans:400,500,600,700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="static/css/bulma.min.css">
-  <link rel="stylesheet" href="static/css/index.css?v=c546d3de20">
+  <link rel="stylesheet" href="static/css/index.css?v=2d9a103c91">
   <script src="static/js/routing-data.js?v=b9f916843d" defer></script>
   <script src="static/js/head-routing.js?v=eef7ab4a11" defer></script>
+  <script src="static/js/citation.js?v=3f91c2a385" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -359,7 +360,13 @@
     <section class="section research-section" id="bibtex" aria-labelledby="bibtex-title">
       <div class="container is-max-desktop content-container">
         <h2 class="section-title" id="bibtex-title">BibTeX</h2>
-        <p class="citation-intro">If you find this work useful, please cite our paper:</p>
+        <div class="citation-header">
+          <p>If you find this work useful, please cite our paper.</p>
+          <div class="citation-actions" hidden>
+            <button type="button" class="copy-citation" data-copy-citation>Copy BibTeX</button>
+            <span class="copy-status" data-copy-status role="status"></span>
+          </div>
+        </div>
         <pre class="bibtex-block" tabindex="0" aria-label="BibTeX citation"><code>@inproceedings{arab2027vggtprime,
   title         = {{VGGT-Prime}: Compute-Adaptive Mixture-of-Heads for Efficient Visual Geometry Transformers},
   author        = {Arab, Abteen and Wu, Guile and Huang, Chengjie and Bai, Dongfeng},
