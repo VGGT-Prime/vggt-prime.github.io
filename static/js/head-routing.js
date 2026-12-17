@@ -1,6 +1,7 @@
 (() => {
   const player = document.querySelector('.routing-player');
   const scenePicker = player.querySelector('#routing-scene');
+  const attention = player.querySelector('.routing-attention');
   const views = player.querySelector('.routing-views');
   const layers = player.querySelector('.routing-layers');
   const chart = player.querySelector('.routing-layer-chart');
@@ -9,6 +10,7 @@
   const image = player.querySelector('.routing-reconstruction');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const headCount = 16;
+  const layerDurationMs = 1000;
   const modeKeys = ['mean', 'surrogate', 'exact'];
   const modes = ['mean pooling', 'linear surrogate', 'full attention'];
   const paths = modeKeys.map(key => player.querySelector('.routing-paths .routing-' + key));
@@ -27,8 +29,11 @@
   let activeLayers = routingByScene[scenePicker.value];
   let currentLayer = 0;
   let timer = null;
-  let nextLayer = null;
-  let visible = !('IntersectionObserver' in window);
+  const observer = 'IntersectionObserver' in window
+    ? new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.intersectionRatio >= .15)) startRun();
+      }, { threshold: .15 })
+    : null;
 
   const layerOptions = activeLayers.map((_, index) => {
     const column = document.createElement('label');
@@ -87,9 +92,9 @@
   }
 
   function stopRun() {
+    if (observer) observer.disconnect();
     clearTimeout(timer);
     timer = null;
-    nextLayer = null;
     delete player.dataset.running;
     player.classList.remove('routing-output-pending');
   }
@@ -116,44 +121,37 @@
   function prepareRun() {
     stopRun();
     showLayer(motion.matches ? activeLayers.length - 1 : 0, motion.matches);
-    if (!motion.matches) {
-      nextLayer = 0;
-      startVisibleRun();
-    }
+    if (motion.matches) return;
+    if (!observer) return startRun();
+    // On narrow screens the diagram and chart can be a full viewport apart.
+    observer.observe(attention);
+    observer.observe(layers);
   }
 
-  function startVisibleRun() {
-    if (!visible || timer !== null || nextLayer !== 0) return;
+  function startRun() {
+    if (timer !== null || motion.matches) return;
+    if (observer) observer.disconnect();
     player.dataset.running = 'input';
     player.classList.add('routing-output-pending');
-    timer = setTimeout(advance, 450);
+    timer = setTimeout(advance, 450, 0);
   }
 
-  function advance() {
-    timer = null;
-    if (nextLayer === null) return;
+  function advance(nextLayer) {
     const last = nextLayer === activeLayers.length - 1;
     player.dataset.running = 'layers';
     showLayer(nextLayer, last);
-    if (last) {
-      nextLayer = null;
-      player.dataset.running = 'output';
-      player.classList.remove('routing-output-pending');
-      timer = setTimeout(stopRun, 400);
-    } else {
-      nextLayer++;
-      timer = setTimeout(advance, 215);
-    }
+    timer = last
+      ? setTimeout(showOutput, layerDurationMs)
+      : setTimeout(advance, layerDurationMs, nextLayer + 1);
   }
 
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      visible = entry.intersectionRatio >= .15;
-      startVisibleRun();
-    }, { threshold: .15 }).observe(layers);
+  function showOutput() {
+    player.dataset.running = 'output';
+    player.classList.remove('routing-output-pending');
+    timer = setTimeout(stopRun, 400);
   }
 
-  chart.addEventListener('pointerdown', stopRun);
+  chart.addEventListener('click', stopRun);
   chart.addEventListener('focusin', stopRun);
   chart.addEventListener('change', event => {
     if (event.target.name !== 'routing-layer') return;
@@ -161,7 +159,8 @@
     showLayer(Number(event.target.value), true);
   });
   scenePicker.addEventListener('change', showScene);
-  motion.addEventListener('change', prepareRun);
+  if (motion.addEventListener) motion.addEventListener('change', prepareRun);
+  else motion.addListener(prepareRun);
 
   player.querySelector('.routing-scene-picker').hidden = false;
   layers.hidden = false;
