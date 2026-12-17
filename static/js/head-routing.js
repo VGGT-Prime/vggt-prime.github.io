@@ -10,7 +10,7 @@
   const image = player.querySelector('.routing-reconstruction');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const headCount = 16;
-  const layerDurationMs = 750;
+  const layerDurationMs = 500;
   const modeKeys = ['mean', 'surrogate', 'exact'];
   const modes = ['mean pooling', 'linear surrogate', 'full attention'];
   const paths = modeKeys.map(key => player.querySelector('.routing-paths .routing-' + key));
