@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700%7CNoto+Sans:400,500,600,700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="static/css/bulma.min.css">
-  <link rel="stylesheet" href="static/css/index.css?v=2d9a103c91">
+  <link rel="stylesheet" href="static/css/index.css?v=9d8077e1da">
   <script src="static/js/routing-data.js?v=b9f916843d" defer></script>
   <script src="static/js/head-routing.js?v=eef7ab4a11" defer></script>
   <script src="static/js/citation.js?v=3f91c2a385" defer></script>
@@ -67,7 +67,6 @@
           <a class="figure-link" href="static/images/main-figure.png" target="_blank" rel="noopener" aria-label="Open the overview figure at full resolution in a new tab">
             <img src="static/images/main-figure.png" width="3818" height="1720" fetchpriority="high" alt="VGGT-Prime reconstructs a resampled 1,000-image Mount Rushmore sequence in 45.2 seconds. Charts compare ScanNet-500 Chamfer Distance versus runtime and inference scaling from 100 to 1,000 frames.">
           </a>
-          <figcaption><strong>Efficient geometry, from attention heads to long sequences.</strong> VGGT-Prime reconstructs a 1,000-view sequence formed by resampling the Mount Rushmore photo-tourism image set (left). The charts show point-cloud quality versus runtime on ScanNet-500 (top right) and inference scaling with and without token merging (bottom right).</figcaption>
         </figure>
       </div>
     </section>
@@ -103,7 +102,6 @@
           <a class="figure-link" href="static/images/head-saliency.png" target="_blank" rel="noopener" aria-label="Open the head-saliency analysis at full resolution in a new tab">
             <img src="static/images/head-saliency.png" width="3010" height="742" loading="lazy" decoding="async" alt="Integrated-gradient and maximum-attention heatmaps show sparse saliency across 24 layers and 16 heads. Saliency-guided head retention outperforms random selection, and the two importance rankings are strongly correlated.">
           </a>
-          <figcaption><strong>Attention heads have different importance.</strong> Both saliency measures reveal sparse, heterogeneous patterns (left). Retaining heads according to saliency preserves pose performance better than random selection (center; Top-K heads kept). The rankings agree strongly, with Spearman ρ = 0.741 (right).</figcaption>
         </figure>
         <div class="prose">
           <h3 class="subsection-title">Different heads, different attention patterns</h3>
@@ -113,7 +111,6 @@
           <a class="figure-link" href="static/images/attention-patterns.png" target="_blank" rel="noopener" aria-label="Open the attention-pattern analysis at full resolution in a new tab">
             <img src="static/images/attention-patterns.png" width="2996" height="688" loading="lazy" decoding="async" alt="Attention maps from high-, medium-, and low-saliency heads become progressively more diffuse. Across 384 ranked heads, attention entropy increases and query diversity decreases as saliency falls.">
           </a>
-          <figcaption><strong>Saliency reveals a computational hierarchy.</strong> The example maps use within-layer ranks 1, 8, and 16 in layer 15, with five queries attending to the first view (left). The entropy and query-diversity plots rank all 384 global-attention heads (center and right).</figcaption>
         </figure>
         <div class="prose">
           <h3 class="subsection-title">Compute-adaptive mixture-of-heads</h3>
@@ -352,7 +349,6 @@
           <a class="figure-link" href="static/images/token-merging.png" target="_blank" rel="noopener" aria-label="Open the token-merging scaling figure at full resolution in a new tab">
             <img src="static/images/token-merging.png" width="3600" height="1800" loading="lazy" decoding="async" alt="Full forward-pass runtime on ScanNet for 100, 300, 500, and 1,000 frames. At 1,000 frames, Prime is 8.0× faster than VGGT; adding 75% and 90% token merging yields 11.2× and 13.8× speedups.">
           </a>
-          <figcaption><strong>Complementary gains as sequence length grows.</strong> Full forward-pass runtime across increasing view counts on ScanNet. All annotated speedups are relative to VGGT. ToMe labels indicate token-merging ratios; the 13.8× result is the nearly 14× speedup summarized in the abstract.</figcaption>
         </figure>
       </div>
     </section>
